@@ -42,7 +42,8 @@
 
     # jmos keeps its notes vault in ~/Vault/work on this laptop, not the
     # default ~/Vault/Personal. Shell env only: the jmosd launchd job does not
-    # read hm-session-vars.sh.
+    # read hm-session-vars.sh; jmosd takes its vault from `[agents] vault` in
+    # ~/.config/jmos/jmosd.toml (hand-written, not managed here).
     sessionVariables.JMOS_VAULT = "/Users/${user}/Vault/work";
   };
 
