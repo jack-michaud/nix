@@ -39,6 +39,11 @@
     # that normally sets MX_SLUG, so export it globally. Reaches zsh via the
     # hm-session-vars.sh that config/zshrc sources.
     sessionVariables.MX_SLUG = "jackmichaud";
+
+    # jmos keeps its notes vault in ~/Vault/work on this laptop, not the
+    # default ~/Vault/Personal. Shell env only: the jmosd launchd job does not
+    # read hm-session-vars.sh.
+    sessionVariables.JMOS_VAULT = "/Users/${user}/Vault/work";
   };
 
   # System-level tools for the MaintainX skill-share repo. Its mise.toml
