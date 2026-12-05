@@ -1,0 +1,45 @@
+"""Exercise the exact jq filter Home Manager merges into ~/.claude/settings.json."""
+import json
+from pathlib import Path
+import subprocess
+import unittest
+
+FILTER = Path(__file__).resolve().parents[1] / "merge-claude-settings.jq"
+ENTRY = {"matcher": "Read", "hooks": [{"type": "command",
+         "command": "python3 '/x/claude-hooks/global-rule-files.py'", "timeout": 10}]}
+
+
+def merge(settings):
+    result = subprocess.run(
+        ["jq", "--argjson", "entry", json.dumps([ENTRY]), "-f", str(FILTER)],
+        input=json.dumps(settings), text=True, capture_output=True, check=True,
+    )
+    return json.loads(result.stdout)
+
+
+class ClaudeSettingsTest(unittest.TestCase):
+    def test_empty_file_gets_cleanup_period_and_is_idempotent(self):
+        result = merge({})
+        self.assertEqual(result, {"hooks": {"PostToolUse": [ENTRY]},
+                                  "cleanupPeriodDays": 36500})
+        self.assertEqual(merge(result), result)
+
+    def test_keeps_other_keys(self):
+        other_hook = {"matcher": "Bash", "hooks": [{"type": "command", "command": "lint"}]}
+        settings = {"theme": "dark", "enabledPlugins": {"a@b": True},
+                    "permissions": {"allow": ["Bash(ls:*)"]},
+                    "hooks": {"PostToolUse": [other_hook], "Stop": [other_hook]}}
+        result = merge(settings)
+        self.assertEqual(result, settings | {
+            "hooks": {"PostToolUse": [other_hook, ENTRY], "Stop": [other_hook]},
+            "cleanupPeriodDays": 36500})
+        self.assertEqual(merge(result), result)
+
+    def test_replaces_short_or_zero_cleanup_period(self):
+        for days in (0, 30):
+            with self.subTest(days=days):
+                self.assertEqual(merge({"cleanupPeriodDays": days})["cleanupPeriodDays"], 36500)
+
+
+if __name__ == "__main__":
+    unittest.main()
