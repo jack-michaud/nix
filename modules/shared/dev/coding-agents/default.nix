@@ -120,20 +120,15 @@ let
   # Merged (not symlinked) into ~/.claude/settings.json: the file is mutable —
   # Claude Code writes enabledPlugins, theme, permissions.allow, etc. into it.
   # Each run drops PostToolUse entries carrying the marker filename and appends
-  # the current definition; everything else in the file is left alone.
+  # the current definition, and sets cleanupPeriodDays so session transcripts
+  # are kept; everything else in the file is left alone.
   mergeGlobalRuleFilesHook = pkgs.writeShellScript "merge-global-rule-files-hook" ''
     set -euo pipefail
     settings="$HOME/.claude/settings.json"
     mkdir -p "$HOME/.claude"
     [ -s "$settings" ] || echo '{}' > "$settings"
-    ${pkgs.jq}/bin/jq --slurpfile entry ${globalRuleFilesHookJson} '
-      .hooks.PostToolUse = (
-        ((.hooks.PostToolUse // [])
-         | map(select(
-             ((.hooks // []) | map(.command // "") | join(" "))
-             | contains("global-rule-files.py") | not)))
-        + [$entry[0]]
-      )' "$settings" > "$settings.hm-tmp"
+    ${pkgs.jq}/bin/jq --slurpfile entry ${globalRuleFilesHookJson} \
+      -f ${./config/merge-claude-settings.jq} "$settings" > "$settings.hm-tmp"
     mv "$settings.hm-tmp" "$settings"
   '';
 
