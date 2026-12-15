@@ -76,6 +76,7 @@
   modules = {
     # Apple clang must win for `cc`/`gcc` (e.g. native Ruby gems), so no Nix gcc.
     dev.nixGcc.enable = false;
+    dev.go.enable = true;
     # jmos client config, as it is on this machine (./jmos-config.toml): a
     # local jmosd ("home") plus the jmosd on DAMOCLES ("personal"), whose To
     # Do's the primary workspace shows. The token is this machine's secret
