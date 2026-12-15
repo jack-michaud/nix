@@ -48,7 +48,7 @@
   # gh are listed directly rather than via modules.dev.git, which also writes
   # a personal git identity that does not belong on this work laptop.
   user.packages = with pkgs; [
-    mise
+    unstable.mise
     git
     gh
     awscli2
