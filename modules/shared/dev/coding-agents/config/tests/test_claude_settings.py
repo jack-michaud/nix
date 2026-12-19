@@ -7,6 +7,8 @@ import unittest
 FILTER = Path(__file__).resolve().parents[1] / "merge-claude-settings.jq"
 ENTRY = {"matcher": "Read", "hooks": [{"type": "command",
          "command": "python3 '/x/claude-hooks/global-rule-files.py'", "timeout": 10}]}
+PRIVACY_ENV = {"DISABLE_TELEMETRY": "1",
+               "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
 
 
 def merge(settings):
@@ -18,10 +20,11 @@ def merge(settings):
 
 
 class ClaudeSettingsTest(unittest.TestCase):
-    def test_empty_file_gets_cleanup_period_and_is_idempotent(self):
+    def test_empty_file_gets_managed_keys_and_is_idempotent(self):
         result = merge({})
         self.assertEqual(result, {"hooks": {"PostToolUse": [ENTRY]},
-                                  "cleanupPeriodDays": 36500})
+                                  "cleanupPeriodDays": 36500,
+                                  "env": PRIVACY_ENV})
         self.assertEqual(merge(result), result)
 
     def test_keeps_other_keys(self):
@@ -32,8 +35,16 @@ class ClaudeSettingsTest(unittest.TestCase):
         result = merge(settings)
         self.assertEqual(result, settings | {
             "hooks": {"PostToolUse": [other_hook, ENTRY], "Stop": [other_hook]},
-            "cleanupPeriodDays": 36500})
+            "cleanupPeriodDays": 36500,
+            "env": PRIVACY_ENV})
         self.assertEqual(merge(result), result)
+
+    def test_sets_privacy_env_and_keeps_other_env(self):
+        for env in ({"FOO": "bar"}, {"FOO": "bar", "DISABLE_TELEMETRY": "0",
+                     "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "0"}):
+            with self.subTest(env=env):
+                self.assertEqual(merge({"env": env})["env"],
+                                 {"FOO": "bar"} | PRIVACY_ENV)
 
     def test_replaces_short_or_zero_cleanup_period(self):
         for days in (0, 30):
