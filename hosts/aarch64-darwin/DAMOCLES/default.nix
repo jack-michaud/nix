@@ -57,6 +57,9 @@
       "postgresql@15"
       "tfenv"  # manages terraform versions; avoids homebrew-core's removal of terraform (BSL license)
       "terragrunt"
+      # Automic Vault's signed Railway CLI (`av harden railway` wraps it). It must be
+      # listed or zap cleanup uninstalls it; do not also install plain `railway`.
+      "automic-vault/isotopes/railway-isotope"
     ];
     casks = [
       "claude-code"
