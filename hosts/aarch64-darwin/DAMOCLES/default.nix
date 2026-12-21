@@ -105,6 +105,13 @@
     # activation time (see the module for why it is not a nix package); the
     # skills it loads come from dev.coding-agents above. KRONOS gets it too.
     dev.prime-agent.enable = true;
+    # Nightly copy of ~/.claude/projects and ccsa.db to ~/Backups/claude/DAMOCLES
+    # and spark:~/Backups/claude/DAMOCLES. mkDefault so KRONOS turns it off.
+    services.claude-backup = {
+      enable = lib.mkDefault true;
+      ccsaDb = "/Users/${user}/Code/github.com/jack-michaud/claude-code-session-aggregator/ccsa.db";
+      remote = "spark:Backups/claude/DAMOCLES";
+    };
     shells = {
       tmux.enable = true;
       zsh.enable = true;

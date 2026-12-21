@@ -104,6 +104,8 @@
             hostName = "KRONOS";
             # Work laptop: no hardware-hacking tools
             modules.dev.hardware-hacking.enable = false;
+            # Backs up to Jack's spark; not from the work laptop.
+            modules.services.claude-backup.enable = false;
             modules.dev.coding-agents.role = "work";
             # On this work machine the vault root is ~/Documents, not ~/Vault:
             # modules.dev.coding-agents.vaultDir appends "/Personal" to this,
