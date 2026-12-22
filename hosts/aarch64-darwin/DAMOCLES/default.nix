@@ -57,6 +57,7 @@
       "postgresql@15"
       "tfenv"  # manages terraform versions; avoids homebrew-core's removal of terraform (BSL license)
       "terragrunt"
+      "cocoapods"  # chenplan's `make testflight-pilot` runs /opt/homebrew/bin/pod; zap cleanup removes it otherwise
     ];
     casks = [
       "claude-code"
