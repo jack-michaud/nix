@@ -33,18 +33,30 @@
     enable = true;
     autoMigrate = true;
     inherit user;
+    # Written to ~/.homebrew/trust.json at activation, before brew bundle runs.
+    trust.formulae = [
+      "superradcompany/tap/microsandbox"
+      "automic-vault/isotopes/railway-isotope"
+    ];
   };
   homebrew = {
     enable = true;
     onActivation.cleanup = "zap";  # remove anything not listed here
     onActivation.autoUpdate = true;
     onActivation.extraFlags = [ "--force" ];
+    taps = [
+      "superradcompany/tap"  # microsandbox; zap cleanup untaps it otherwise
+      "automic-vault/isotopes"  # railway-isotope; zap cleanup untaps it otherwise
+    ];
     brews = [
       "gh"
       "gnupg"
       "pango"
       "herdr"
       "agavra/tap/tuicr"  # TUI code-review tool from the agavra/tap third-party tap
+      # microsandbox (`msb`) microVM sandboxes; bridge needs it. Listed with its trust
+      # so zap cleanup keeps it; the Brewfile line gets `trusted: true`.
+      { name = "superradcompany/tap/microsandbox"; trusted = true; }
       "tmux"
       "neovim"
       "jj"
@@ -57,14 +69,43 @@
       "postgresql@15"
       "tfenv"  # manages terraform versions; avoids homebrew-core's removal of terraform (BSL license)
       "terragrunt"
-      # Automic Vault's signed Railway CLI (`av harden railway` wraps it). It must be
-      # listed or zap cleanup uninstalls it; do not also install plain `railway`.
-      "automic-vault/isotopes/railway-isotope"
+      "cocoapods"  # chenplan's `make testflight-pilot` runs /opt/homebrew/bin/pod; zap cleanup removes it otherwise
+      "cloudflared"  # manni's Cloudflare Access sign-in (`cloudflared access login/token`); zap cleanup removes it otherwise
+      # Automic Vault's signed Railway CLI (`av harden railway` wraps it). Listed with
+      # its trust so zap cleanup keeps it; do not also install plain `railway`.
+      { name = "automic-vault/isotopes/railway-isotope"; trusted = true; }
     ];
     casks = [
       "claude-code"
     ];
   };
+  # nix-darwin runs `brew bundle` under `set -e` just before home-manager
+  # (postActivation) and the /run/current-system switch, so one failing brew
+  # entry used to end activation there: on 2026-12-23 two rebuilds made new
+  # system generations, yet home-manager and /run/current-system stayed on
+  # Dec 19 (nix#12). Around nix-darwin's untouched bundle text (order 1000),
+  # after nix-homebrew's setup-homebrew (mkBefore, 500), turn errexit off and
+  # record a failure with an ERR trap; turn it back on right after.
+  system.activationScripts.homebrew.text = lib.mkMerge [
+    (lib.mkOrder 750 ''
+      homebrewBundleFailed=
+      set +e
+      trap 'homebrewBundleFailed=1' ERR
+    '')
+    (lib.mkAfter ''
+      trap - ERR
+      set -e
+      if [ -n "$homebrewBundleFailed" ]; then
+        echo -e "\e[1;31merror: brew bundle failed (see above); continuing so home-manager and /run/current-system still activate\e[0m" >&2
+      fi
+    '')
+  ];
+  # Repeat the brew failure after home-manager's output, where it is seen.
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    if [ -n "''${homebrewBundleFailed:-}" ]; then
+      echo -e "\e[1;31merror: brew bundle failed earlier in this rebuild; everything else was activated. Scroll up for brew's error.\e[0m" >&2
+    fi
+  '';
   modules = {
     homebrew.enable = false; # Defined inline
     editors = {
