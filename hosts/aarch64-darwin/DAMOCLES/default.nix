@@ -66,6 +66,7 @@
       "tfenv"  # manages terraform versions; avoids homebrew-core's removal of terraform (BSL license)
       "terragrunt"
       "cocoapods"  # chenplan's `make testflight-pilot` runs /opt/homebrew/bin/pod; zap cleanup removes it otherwise
+      "cloudflared"  # manni's Cloudflare Access sign-in (`cloudflared access login/token`); zap cleanup removes it otherwise
     ];
     casks = [
       "claude-code"
