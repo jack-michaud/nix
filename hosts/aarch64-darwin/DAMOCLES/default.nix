@@ -34,7 +34,10 @@
     autoMigrate = true;
     inherit user;
     # Written to ~/.homebrew/trust.json at activation, before brew bundle runs.
-    trust.formulae = [ "superradcompany/tap/microsandbox" ];
+    trust.formulae = [
+      "superradcompany/tap/microsandbox"
+      "automic-vault/isotopes/railway-isotope"
+    ];
   };
   homebrew = {
     enable = true;
@@ -43,6 +46,7 @@
     onActivation.extraFlags = [ "--force" ];
     taps = [
       "superradcompany/tap"  # microsandbox; zap cleanup untaps it otherwise
+      "automic-vault/isotopes"  # railway-isotope; zap cleanup untaps it otherwise
     ];
     brews = [
       "gh"
@@ -67,6 +71,9 @@
       "terragrunt"
       "cocoapods"  # chenplan's `make testflight-pilot` runs /opt/homebrew/bin/pod; zap cleanup removes it otherwise
       "cloudflared"  # manni's Cloudflare Access sign-in (`cloudflared access login/token`); zap cleanup removes it otherwise
+      # Automic Vault's signed Railway CLI (`av harden railway` wraps it). Listed with
+      # its trust so zap cleanup keeps it; do not also install plain `railway`.
+      { name = "automic-vault/isotopes/railway-isotope"; trusted = true; }
     ];
     casks = [
       "claude-code"

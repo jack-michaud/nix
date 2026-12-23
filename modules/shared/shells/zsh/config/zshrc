@@ -169,7 +169,3 @@ export PATH="/Users/Jack/.local/bin:$PATH"
 
 # added by harness installer
 export PATH="$HOME/.local/bin:$PATH"
-
-# >>> railway initialize >>>
-source "$HOME/.railway/env"
-# <<< railway initialize <<<
