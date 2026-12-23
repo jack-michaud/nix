@@ -76,21 +76,23 @@
   # (postActivation) and the /run/current-system switch, so one failing brew
   # entry used to end activation there: on 2026-12-23 two rebuilds made new
   # system generations, yet home-manager and /run/current-system stayed on
-  # Dec 19 (nix#12). Report a brew failure loudly instead, and let the rest of
-  # activation finish. Same text as nix-darwin's homebrew module otherwise.
-  system.activationScripts.homebrew.text = lib.mkForce ''
-    # Homebrew Bundle
-    echo >&2 "Homebrew bundle..."
-    homebrewBundleFailed=
-    if [ -f "${config.homebrew.prefix}/bin/brew" ]; then
-      if ! ${config.homebrew.onActivation.brewBundleCmd { onlyCheck = false; }}; then
-        homebrewBundleFailed=1
+  # Dec 19 (nix#12). Around nix-darwin's untouched bundle text (order 1000),
+  # after nix-homebrew's setup-homebrew (mkBefore, 500), turn errexit off and
+  # record a failure with an ERR trap; turn it back on right after.
+  system.activationScripts.homebrew.text = lib.mkMerge [
+    (lib.mkOrder 750 ''
+      homebrewBundleFailed=
+      set +e
+      trap 'homebrewBundleFailed=1' ERR
+    '')
+    (lib.mkAfter ''
+      trap - ERR
+      set -e
+      if [ -n "$homebrewBundleFailed" ]; then
         echo -e "\e[1;31merror: brew bundle failed (see above); continuing so home-manager and /run/current-system still activate\e[0m" >&2
       fi
-    else
-      echo -e "\e[1;31merror: Homebrew is not installed, skipping...\e[0m" >&2
-    fi
-  '';
+    '')
+  ];
   # Repeat the brew failure after home-manager's output, where it is seen.
   system.activationScripts.postActivation.text = lib.mkAfter ''
     if [ -n "''${homebrewBundleFailed:-}" ]; then
