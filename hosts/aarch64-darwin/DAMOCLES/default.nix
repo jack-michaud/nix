@@ -72,6 +72,33 @@
       "claude-code"
     ];
   };
+  # nix-darwin runs `brew bundle` under `set -e` just before home-manager
+  # (postActivation) and the /run/current-system switch, so one failing brew
+  # entry used to end activation there: on 2026-12-23 two rebuilds made new
+  # system generations, yet home-manager and /run/current-system stayed on
+  # Dec 19 (nix#12). Around nix-darwin's untouched bundle text (order 1000),
+  # after nix-homebrew's setup-homebrew (mkBefore, 500), turn errexit off and
+  # record a failure with an ERR trap; turn it back on right after.
+  system.activationScripts.homebrew.text = lib.mkMerge [
+    (lib.mkOrder 750 ''
+      homebrewBundleFailed=
+      set +e
+      trap 'homebrewBundleFailed=1' ERR
+    '')
+    (lib.mkAfter ''
+      trap - ERR
+      set -e
+      if [ -n "$homebrewBundleFailed" ]; then
+        echo -e "\e[1;31merror: brew bundle failed (see above); continuing so home-manager and /run/current-system still activate\e[0m" >&2
+      fi
+    '')
+  ];
+  # Repeat the brew failure after home-manager's output, where it is seen.
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    if [ -n "''${homebrewBundleFailed:-}" ]; then
+      echo -e "\e[1;31merror: brew bundle failed earlier in this rebuild; everything else was activated. Scroll up for brew's error.\e[0m" >&2
+    fi
+  '';
   modules = {
     homebrew.enable = false; # Defined inline
     editors = {
