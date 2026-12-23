@@ -33,18 +33,26 @@
     enable = true;
     autoMigrate = true;
     inherit user;
+    # Written to ~/.homebrew/trust.json at activation, before brew bundle runs.
+    trust.formulae = [ "superradcompany/tap/microsandbox" ];
   };
   homebrew = {
     enable = true;
     onActivation.cleanup = "zap";  # remove anything not listed here
     onActivation.autoUpdate = true;
     onActivation.extraFlags = [ "--force" ];
+    taps = [
+      "superradcompany/tap"  # microsandbox; zap cleanup untaps it otherwise
+    ];
     brews = [
       "gh"
       "gnupg"
       "pango"
       "herdr"
       "agavra/tap/tuicr"  # TUI code-review tool from the agavra/tap third-party tap
+      # microsandbox (`msb`) microVM sandboxes; bridge needs it. Listed with its trust
+      # so zap cleanup keeps it; the Brewfile line gets `trusted: true`.
+      { name = "superradcompany/tap/microsandbox"; trusted = true; }
       "tmux"
       "neovim"
       "jj"
