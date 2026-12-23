@@ -121,8 +121,8 @@ let
   # Claude Code writes enabledPlugins, theme, permissions.allow, etc. into it.
   # Each run drops PostToolUse entries carrying the marker filename and appends
   # the current definition, and sets cleanupPeriodDays so session transcripts
-  # are kept, plus the telemetry/traffic opt-outs in env; everything else in
-  # the file is left alone.
+  # are kept, plus the telemetry/traffic opt-outs in env and auto mode's allow
+  # rules (autoMode.allow); everything else in the file is left alone.
   mergeGlobalRuleFilesHook = pkgs.writeShellScript "merge-global-rule-files-hook" ''
     set -euo pipefail
     settings="$HOME/.claude/settings.json"
