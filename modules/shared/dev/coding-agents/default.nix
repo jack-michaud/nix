@@ -110,11 +110,10 @@ let
   globalRuleFilesHookJson = pkgs.writeText "global-rule-files-hook.json"
     (builtins.toJSON globalRuleFilesHook);
 
-  # Pi installs packages declared in settings on its next startup. Pin the git
-  # ref so rebuilding this config always selects the reviewed revision.
-  piPackages = [
-    "git:github.com/algal/pi-openai-server-compaction@8a3de2f3b0c178fdd6f73f2f94172dfc3943e466"
-  ] ++ cfg.piPackages;
+  # Pi installs packages declared in settings on its next startup. Hosts pin
+  # their own; there is no shared default. (The upstream compaction package
+  # was one until nix#8: unpatched, it drops pi's shell after a compaction.)
+  piPackages = cfg.piPackages;
   piPackagesJson = pkgs.writeText "pi-packages.json" (builtins.toJSON piPackages);
 
   # Merged (not symlinked) into ~/.claude/settings.json: the file is mutable —
@@ -160,11 +159,13 @@ in {
     withLocal = mkBoolOpt false;
     # The Obsidian vault the agents files point at.
     vaultDir = mkOpt types.str "${config.dotfiles.vaultDir}/Personal";
-    # Pi reconciles these sources on startup, just like the existing compaction
-    # package. Keep machine-specific/private packages opt-in at the host level.
+    # Pi reconciles these sources on startup. Keep machine-specific/private
+    # packages opt-in at the host level.
     piPackages = mkOpt (types.listOf types.str) [ ];
-    # Explicitly adopted local package paths -> repository sources. Never infer
-    # an identity from a directory's basename (it may be a development fork).
+    # Explicit source -> declared pin, so a merge replaces the old entry: a
+    # local path adopted as a repository source, or a repository (normalized,
+    # e.g. "github.com/owner/repo") replaced by a local patched copy. Never
+    # infer an identity from a directory's basename (it may be a fork).
     piPackageAliases = mkOpt (types.attrsOf types.str) { };
   };
 

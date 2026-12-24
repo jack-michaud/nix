@@ -123,6 +123,9 @@
         "git:github.com/kylesnowschwartz/pi-bionic-reading@88e912e677321de293543af4d5a77e2325eaa24e"
         "npm:@langchain/langsmith-pi-extension@0.2.1"
         "git:git@github.com:jack-michaud/pi-nvim.git@2723c28f0fb1b7bc165aa01a0f7fc55f333b312c"
+        # Patched upstream compaction (af89d21, jmos#405): keeps pi's tools and
+        # system prompt after a remote compaction. Lives only on this machine.
+        "local/pi-openai-server-compaction"
       ];
     dev.coding-agents.piPackageAliases = lib.optionalAttrs
       (config.environment.variables.NIX_FLAKE_HOST == "DAMOCLES") {
@@ -130,6 +133,9 @@
           "git:github.com/kylesnowschwartz/pi-bionic-reading";
         "/Users/${user}/Code/github.com/kylesnowschwartz/pi-bionic-reading" =
           "git:github.com/kylesnowschwartz/pi-bionic-reading";
+        # Replace any upstream entry, so pi never loads both copies (nix#8).
+        "github.com/algal/pi-openai-server-compaction" =
+          "local/pi-openai-server-compaction";
       };
     # Current Go toolchain (go + gopls) from nixpkgs. The system Go at
     # /usr/local/bin/go is 1.11 (2018) and cannot build modern Go modules.
