@@ -12,7 +12,9 @@ def identity:
       # so an SSH user or an unrelated host is never mistaken for a ref.
       | sub("^(?<repo>github\\.com/[^/@]+/[^/@]+)@.+$"; "\(.repo)")
       | sub("\\.git$"; "")
-    else . end;
+    else . end
+  # A normalized repository can be aliased too (e.g. to a local patched copy).
+  | ($aliases[.] // .);
 def source: if type == "string" then . else .source end;
 
 # Keep filters, including [] (disabled resources), and all other user fields.
