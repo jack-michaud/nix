@@ -154,7 +154,7 @@
     # The Prime Agent runtime itself, installed by the vendor installer at
     # activation time (see the module for why it is not a nix package); the
     # skills it loads come from dev.coding-agents above. KRONOS gets it too.
-    dev.prime-agent.enable = true;
+    dev.prime-agent.enable = false;
     # Nightly copy of ~/.claude/projects and ccsa.db to ~/Backups/claude/DAMOCLES
     # and spark:~/Backups/claude/DAMOCLES. mkDefault so KRONOS turns it off.
     services.claude-backup = {

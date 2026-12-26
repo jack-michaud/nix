@@ -127,7 +127,7 @@ in
     # The Prime Agent runtime itself, installed by the vendor installer at
     # activation time (see the module for why it is not a nix package). The
     # skills it loads come from modules.dev.coding-agents above.
-    modules.dev.prime-agent.enable = true;
+    modules.dev.prime-agent.enable = false;
     # Private tools from flake inputs (built from source), mirroring DAMOCLES.
     modules.dev.agent-harness.enable = true;
     modules.dev.comment-trainer.enable = true;
