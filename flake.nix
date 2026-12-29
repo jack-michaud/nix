@@ -107,6 +107,14 @@
             # Backs up to Jack's spark; not from the work laptop.
             modules.services.claude-backup.enable = false;
             modules.dev.coding-agents.role = "work";
+            # Automic Vault's signed Railway CLI (`av harden railway` wraps it), on
+            # KRONOS only. Listed with its tap and trust so zap cleanup keeps it;
+            # do not also install plain `railway`.
+            nix-homebrew.trust.formulae = [ "automic-vault/isotopes/railway-isotope" ];
+            homebrew.taps = [ "automic-vault/isotopes" ];
+            homebrew.brews = [
+              { name = "automic-vault/isotopes/railway-isotope"; trusted = true; }
+            ];
             # On this work machine the vault root is ~/Documents, not ~/Vault:
             # modules.dev.coding-agents.vaultDir appends "/Personal" to this,
             # and Me.md/pages/outlines live directly under
